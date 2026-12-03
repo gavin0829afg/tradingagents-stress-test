@@ -19,3 +19,4 @@
 | 2026-11-09 | Gav (+Claude) | Wrote masking spec v1: +56-year date shift, decision-date price anchor, indicator classes, ratio-only fundamentals, leak vs identity-guess scan | PR #3, `INSTRUCTIONS.md` §5.2 |
 | 2026-11-16 | Gav (+Codex, Claude review) | Pilot runner: `src/pilot.py`, `configs/pilot.yaml`, seed Modelfiles, 9 tests (isolated memory per run, REVIEW → `parse_error`, append-only log) | PR #5, closes #4 |
 | 2026-11-16 | Gav (+Claude) | Prepared the repo for public release: English README (method, findings so far, pending-results table, pipeline diagram), MIT license | PR #6 |
+| 2026-12-03 | Gav (+Claude) | Corrected the public README: the memory finding was stated too strongly (v0.7.1 already filters lessons by date), merged PRs had no recorded review by Aya, and the leak check, masking and seed reproducibility were described as done. This also corrects the "leak risk" wording in the 2026-11-06 memory row above | README Findings 1, How we work |
