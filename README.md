@@ -105,11 +105,11 @@ Universe: four US money-center banks (`JPM`, `BAC`, `WFC`, `C`), weekly decision
 
 These came up while building the harness, before any performance numbers:
 
-1. **Shared agent memory can leak the future across backtest runs.** TradingAgents keeps a persistent "lessons" file shared by every run by default. Running June before March lets the March decision read June's outcome, and lets masked runs read lessons that name the real company. Every run here gets an isolated, empty memory file.
+1. **Runs share agent memory by default, so we isolate it.** By default, TradingAgents keeps one "lessons" file for all runs. For past dates, v0.7.1 already hides lessons whose outcome was not known yet: a March decision does *not* see June's outcome. We checked this in the source and with a small test of the memory class, not with a full agent run. Two risks remain. A run can read lessons left by other runs or seeds, and a masked run can read lessons that name the real company. Masked dates (+56 years) also count as future dates, which turns the date filter off if the graph receives them. So our runner gives every run its own empty memory file. This is a precaution; we have not measured any effect on results.
 2. **Silent prompt truncation.** Ollama's default context is 4K tokens; TradingAgents prompts are longer and get cut without an error. We serve an 8K-context model and verified it with a 7,025-token probe through the same OpenAI-compatible endpoint the framework uses.
-3. **Pinned to a version with a look-ahead fix.** v0.7.1 fixes a bug where an un-padded date (`2024-7-5`) made SEC EDGAR return filings dated *after* the decision. We pin that release and still run our own independent leak check.
-4. **Identity enters before any tool is called.** The graph injects the real company name and date into its initial state, so masking tool outputs alone would not hide identity; the masking layer also intercepts the instrument context.
-5. **No seed control upstream.** The framework exposes temperature but not a seed; seeds are set per model in Ollama Modelfiles (`llama3.1-8k-s1`, `-s2`) to make runs reproducible.
+3. **Pinned to a version with a look-ahead fix.** v0.7.1 fixes a bug where an un-padded date (`2024-7-5`) made SEC EDGAR return filings dated *after* the decision. We pin that release; our own independent leak check is planned but not written yet.
+4. **Identity enters before any tool is called.** The graph injects the real company name and date into its initial state, so masking tool outputs alone would not hide identity; the planned masking layer must also intercept the instrument context.
+5. **No seed control upstream.** The framework exposes temperature but not a seed; seeds are set per model in Ollama Modelfiles (`llama3.1-8k-s1`, `-s2`). Whether this makes runs reproducible has not been tested yet.
 
 ---
 
@@ -173,7 +173,7 @@ To run the agent you also need Ollama and the 8K-context model: see [`INSTRUCTIO
 
 ## How we work
 
-Two people, each with AI coding assistants (Claude for design and review, Codex for implementation). Every change goes through a pull request reviewed by the other person; modules that can silently invalidate results (masking, leak checks, statistics, costs, run logging) also get a dedicated AI review against a written checklist. Commits carry an `AI-assisted:` trailer. Rules for humans: [`CONTRIBUTING.md`](CONTRIBUTING.md); rules for agents: [`AGENTS.md`](AGENTS.md). Internal working docs are bilingual (English / Chinese).
+Two people, each with AI coding assistants (Claude for design and review, Codex for implementation). Changes go through pull requests, and our rule is that the other person reviews each one before it is merged. **So far we have not followed that rule:** #1, #2, #3, #5 and #6 were merged from Gav's account with no recorded review by Aya. Only #5 has a recorded AI review. Modules that can silently invalidate results (masking, leak checks, statistics, costs, run logging) must also get a dedicated AI review against a written checklist. Commits carry an `AI-assisted:` trailer. Rules for humans: [`CONTRIBUTING.md`](CONTRIBUTING.md); rules for agents: [`AGENTS.md`](AGENTS.md). Internal working docs are bilingual (English / Chinese).
 
 ## Team
 
